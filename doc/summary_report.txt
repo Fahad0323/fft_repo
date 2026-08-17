@@ -1,0 +1,23 @@
+ vsim -voptargs="+acc" work.fft_butterfly_tb 
+# Start time: 09:37:53 on Aug 17,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading sv_std.std
+# Loading work.fft_butterfly_tb(fast)
+# Loading work.fft_pkg(fast)
+# Loading work.fft_butterfly_sv_unit(fast)
+# Loading work.fft_butterfly(fast)
+# Loading work.fft_controller(fast)
+# Loading work.fft_complex_mult_sv_unit(fast)
+# Loading work.fft_complex_mult(fast)
+# Loading work.fft_butterfly_addsub(fast)
+add wave -position insertpoint sim:/fft_butterfly_tb/dut/*
+add wave -position insertpoint sim:/fft_butterfly_tb/*
+run -all
+# =================================================
+# TOTAL TESTS : 309
+# PASS        : 309
+# FAIL        : 0
+# RESULT      : PASS
+# =================================================
+# ** Note: $finish    : E:/fft project/fft_butterfly_tb.sv(248)
+#    Time: 21665 ns  Iteration: 1  Instance: /fft_butterfly_tb
