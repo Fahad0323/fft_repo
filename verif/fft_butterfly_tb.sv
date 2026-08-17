@@ -1,10 +1,4 @@
-// =============================================================
-// fft_butterfly_tb.sv
-// Self-checking testbench for fft_butterfly
-// Covers PDF Section 4 (self-checking, real-number reference
-// model, tolerance-based compare, PASS/FAIL report) and
-// Section 5 (all 6 required verification scenarios).
-// =============================================================
+
 `timescale 1ns/1ps
 
 module fft_butterfly_tb;
@@ -12,9 +6,9 @@ module fft_butterfly_tb;
     // ---------------------------------------------------------
     // Parameters
     // ---------------------------------------------------------
-    localparam int FRAC_BITS   = 12;     // must match DUT
+    localparam int FRAC_BITS   = 12;     
     localparam int CLK_PERIOD  = 10;
-    localparam int NUM_RANDOM  = 300;    // PDF: "hundreds of randomized combinations"
+    localparam int NUM_RANDOM  = 300;    // "hundreds of randomized combinations"
     localparam int TOL_LSB     = 2;      // acceptable quantization-noise margin
 
     // ---------------------------------------------------------
@@ -56,8 +50,7 @@ module fft_butterfly_tb;
         return $itor(val) / (2.0 ** FRAC_BITS);
     endfunction
 
-    // Converts a real value back to Q-format, WITH saturation,
-    // so the reference model clips exactly like the hardware does.
+    // Converts a real value back to Q-format, WITH saturation
     function automatic logic signed [15:0] real_to_fixed_sat(input real val);
         real scaled;
         real max_r, min_r;
@@ -78,8 +71,7 @@ module fft_butterfly_tb;
     endfunction
 
     // ---------------------------------------------------------
-    // Golden reference model (uses SystemVerilog real numbers,
-    // as required by PDF Section 4)
+    // Golden reference model   
     // ---------------------------------------------------------
     task automatic compute_expected(
         input  logic signed [15:0] ar, ai, br, bi, wr, wi,
@@ -174,36 +166,36 @@ module fft_butterfly_tb;
         rst = 0;
         @(posedge clk);
 
-        // ---- Scenario 1: Trivial twiddle W0_N = 1 + j0 ----
+        // Scenario 1: Trivial twiddle W0_N = 1 + j0 
         run_case(real_to_fixed_sat(0.25), real_to_fixed_sat(0.15),
                   real_to_fixed_sat(0.30), real_to_fixed_sat(-0.20),
                   real_to_fixed_sat(1.0),  real_to_fixed_sat(0.0),
                   "W0_TRIVIAL");
 
-        // ---- Scenario 2: Trivial twiddle W(N/4)_N = 0 - j1 ----
+        // Scenario 2: Trivial twiddle W(N/4)_N = 0 - j1 
         run_case(real_to_fixed_sat(0.25), real_to_fixed_sat(0.15),
                   real_to_fixed_sat(0.30), real_to_fixed_sat(-0.20),
                   real_to_fixed_sat(0.0),  real_to_fixed_sat(-1.0),
                   "W_N4_ROTATE");
 
-        // ---- Scenario 3: Zero inputs ----
+        //  Scenario 3: Zero inputs
         run_case(16'sd0, 16'sd0, 16'sd0, 16'sd0,
                   real_to_fixed_sat(0.5), real_to_fixed_sat(0.5),
                   "ZERO_INPUTS");
 
-        // ---- Scenario 4a: Max positive saturation ----
+        // Scenario 4a: Max positive saturation
         run_case(real_to_fixed_sat(7.5), real_to_fixed_sat(0.0),
                   real_to_fixed_sat(7.5), real_to_fixed_sat(0.0),
                   real_to_fixed_sat(1.0), real_to_fixed_sat(0.0),
                   "SAT_MAX_POS");
 
-        // ---- Scenario 4b: Min negative saturation ----
+        // Scenario 4b: Min negative saturation
         run_case(real_to_fixed_sat(-8.0), real_to_fixed_sat(0.0),
                   real_to_fixed_sat(-8.0), real_to_fixed_sat(0.0),
                   real_to_fixed_sat(1.0),  real_to_fixed_sat(0.0),
                   "SAT_MAX_NEG");
 
-        // ---- Scenario 5: Phase rotation across all 4 quadrants ----
+        //  Scenario 5: Phase rotation across all 4 quadrants
         // A = 0, B = 1 + j0, so X_top = W directly -> checks sign flips
         run_case(16'sd0, 16'sd0, real_to_fixed_sat(1.0), real_to_fixed_sat(0.0),
                   real_to_fixed_sat(0.7071), real_to_fixed_sat(0.7071),
@@ -221,9 +213,8 @@ module fft_butterfly_tb;
                   real_to_fixed_sat(0.7071), real_to_fixed_sat(-0.7071),
                   "PHASE_Q4_315DEG");
 
-        // ---- Scenario 6: Hundreds of randomized combinations ----
-        // Full 16-bit signed random range on every operand -- this
-        // also stresses the saturation logic randomly, not just A/B.
+        // Scenario 6: Hundreds of randomized combinations
+      
         for (int i = 0; i < NUM_RANDOM; i++) begin
             logic signed [15:0] rar, rai, rbr, rbi, rwr, rwi;
             rar = $random; rai = $random;
